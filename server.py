@@ -56,16 +56,15 @@ class Game:
                 return
 
     def describe(self):
-        """Natural-language state for Kev."""
-        p = self.next_pipe()
-        off = round(self.y - p["gap_y"])  # + = bird below gap center
-        dist = round(p["x"] - BIRD_X)
-        pos = ("%d px BELOW the gap center" % off) if off > 0 else ("%d px ABOVE the gap center" % -off)
-        mv = "rising" if self.vy < -20 else ("falling" if self.vy > 20 else "level")
-        return (f"Flappy Bird. The bird is {pos} of the next pipe, which is {max(dist,0)} px ahead. "
-                f"The bird is {mv} (vertical speed {round(-self.vy)} px/s, positive = up). "
-                f"Gravity pulls it down; a flap gives a strong upward kick. "
-                f"The ceiling is {round(self.y)} px above and the floor is {round(H-self.y)} px below.")
+        """Natural-language state for Kev (variant 'simple': best in eval_prompts.py)."""
+        off = round(self.y - self.next_pipe()["gap_y"])  # + = bird below gap center
+        return f"The bird is {abs(off)} pixels {'below' if off > 0 else 'above'} the center of the gap."
+
+    def label(self):
+        return heuristic(self)[0] >= .5
+
+    def describe_state(self):
+        return self.describe()
 
     def snapshot(self):
         return {"w": W, "h": H, "bird": {"x": BIRD_X, "y": self.y, "r": BIRD_R, "vy": self.vy},
@@ -75,8 +74,7 @@ class Game:
 def ask_kev(url, game):
     body = {"state": game.describe(), "model": "kev-latest", "questions": {"flap": {
         "type": "noul",
-        "instructions": "Should the bird flap right now to move up toward the gap center? "
-                        "Answer yes if the bird is below the gap center or about to fall below it."}}}
+        "instructions": "Is the bird below the center of the gap, so that it should flap to go up?"}}}
     t = time.time()
     req = urllib.request.Request(url + "/v1/systemone", json.dumps(body).encode(),
                                  {"content-type": "application/json"})
