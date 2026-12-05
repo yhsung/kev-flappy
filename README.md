@@ -14,7 +14,6 @@ python3 server.py --policy heuristic  # sanity baseline, no model
 ```
 
 ## Status
-- v0 (verbose prompt, 0.5 threshold): score 0 in 9/9 games. Kev ranked states well (AUC 0.94) but said "yes" to almost everything, so the 0.5 cut-off failed.
-- v1 (short prompt, see `eval_prompts.py`): on 60 labelled states, 98% agreement with the rule policy (AUC 0.997) vs 23% before. A "predict 0.3 s ahead" prompt was worse (AUC 0.54). ~150 ms per decision. Live: score 23+ and still alive in the first game.
-- Lesson: give a classifier like Kev one clean quantity (offset to gap center), not a paragraph.
-- Caveat: Kev now imitates the rule policy; it does not outperform it.
+- v0 (verbose prompt, 0.5 threshold): score 0 in 9/9 games. Kev's AUC was fine (0.94) but its probabilities were miscalibrated for this task: it said "yes" to almost everything.
+- v1 (short prompt, `eval_prompts.py`): on 60 labelled states, agreement with the rule policy 98% (AUC 0.997), vs 23% before. A "predict 0.3 s ahead" prompt was worse (AUC 0.54). Latency dropped to ~150 ms per decision.
+- Lesson: for a classifier like Kev, give it one clean quantity (offset to gap center), not a paragraph.
