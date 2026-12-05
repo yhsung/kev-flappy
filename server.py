@@ -149,3 +149,14 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def ask_kev_off(url, off):
+    """Same 'simple' prompt as Game.describe, from a raw offset (+ = bird below gap center)."""
+    state = f"The bird is {abs(off)} pixels {'below' if off > 0 else 'above'} the center of the gap."
+    body = {"state": state, "model": "kev-latest", "questions": {"flap": {"type": "noul",
+            "instructions": "Is the bird below the center of the gap, so that it should flap to go up?"}}}
+    t = time.time()
+    req = urllib.request.Request(url + "/v1/systemone", json.dumps(body).encode(), {"content-type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)["answers"]["flap"]["noul"], (time.time() - t) * 1000
