@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Kev plays Flappy Bird</title>
+<style>
+body{margin:0;background:#12151c;color:#e6e9ef;font:14px ui-monospace,Menlo,monospace;display:flex;gap:24px;justify-content:center;padding:24px}
+canvas{border-radius:10px;background:#70c5ce}
+#side{width:260px}h1{font-size:18px;margin:0 0 12px}
+.row{display:flex;justify-content:space-between;margin:6px 0}
+#bar{height:14px;background:#2a3040;border-radius:7px;overflow:hidden}#fill{height:100%;width:0;background:#f5c542;transition:width .08s}
+#err{color:#ff7b7b;margin-top:10px}
+</style>
+<canvas id=c></canvas>
+<div id=side><h1>🐦 Kev × Flappy Bird</h1>
+<div class=row><span>policy</span><b id=pol>-</b></div>
+<div class=row><span>game</span><b id=gm>-</b></div>
+<div class=row><span>score</span><b id=sc>0</b></div>
+<div class=row><span>best</span><b id=bs>0</b></div>
+<div class=row><span>latency</span><b id=lt>-</b></div>
+<div class=row><span>P(flap)</span><b id=pf>-</b></div><div id=bar><div id=fill></div></div>
+<div id=err></div></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),$=i=>document.getElementById(i);
+const es=new EventSource('/events');
+es.onmessage=e=>{const s=JSON.parse(e.data);if(s.error){$('err').textContent='Kev error: '+s.error;return}
+$('err').textContent='';draw(s);
+$('pol').textContent=s.policy;$('gm').textContent=s.game+' (step '+s.steps+')';$('sc').textContent=s.score;
+$('bs').textContent=s.best;$('lt').textContent=s.latency_ms?Math.round(s.latency_ms)+' ms':'-';
+$('pf').textContent=s.p_flap.toFixed(2);$('fill').style.width=(s.p_flap*100)+'%'};
+function draw(s){c.width=s.w;c.height=s.h;x.fillStyle='#70c5ce';x.fillRect(0,0,s.w,s.h);
+x.fillStyle='#5aa832';for(const p of s.pipes){const t=p.gap_y-s.gap/2,b=p.gap_y+s.gap/2;
+x.fillRect(p.x,0,s.pipe_w,t);x.fillRect(p.x,b,s.pipe_w,s.h-b)}
+const b=s.bird;x.save();x.translate(b.x,b.y);x.rotate(Math.max(-.5,Math.min(1.2,b.vy/400)));
+x.fillStyle='#f5c542';x.beginPath();x.arc(0,0,b.r,0,7);x.fill();x.fillStyle='#fff';x.fillRect(3,-6,5,5);
+x.fillStyle='#e07b39';x.fillRect(b.r-2,0,7,4);x.restore();
+x.fillStyle='#fff';x.font='bold 28px sans-serif';x.fillText(s.score,s.w/2-8,40);
+if(s.over){x.fillStyle='rgba(0,0,0,.5)';x.fillRect(0,0,s.w,s.h);x.fillStyle='#fff';x.fillText('Game over',s.w/2-65,s.h/2)}}
+</script>
