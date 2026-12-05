@@ -7,6 +7,7 @@ from server import ask_kev_off
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--port", type=int, default=8010)
+ap.add_argument("--thr", type=float, default=0.5, help="flap if P(flap) >= thr (0.8B: ~0.45)")
 ap.add_argument("--kev-url", default="http://127.0.0.1:8009")
 args = ap.parse_args()
 html = (Path(__file__).parent / "web" / "index.html").read_bytes()
@@ -22,7 +23,7 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["content-length"])))
         if self.path == "/decide":
-            p, ms = ask_kev_off(args.kev_url, body["off"]); self._json({"p": p, "ms": ms})
+            p, ms = ask_kev_off(args.kev_url, body["off"]); self._json({"p": p, "ms": ms, "thr": args.thr})
         else:
             scores.append(body["score"])
             print(f"game {len(scores)}: score {body['score']}  best {max(scores)}  mean {sum(scores)/len(scores):.1f}", flush=True)

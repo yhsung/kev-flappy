@@ -642,7 +642,7 @@ requestAnimationFrame(frame);
       window.__freeze = true;
       try {
         const j = await (await fetch("/decide", {method:"POST", body: JSON.stringify({off})})).json();
-        if (state === S.PLAY && j.p >= 0.5) flap();
+        if (state === S.PLAY && j.p >= j.thr) flap();
         hud.textContent = `Kev  game ${games+1}  score ${score}  best ${best}  P(flap) ${j.p.toFixed(2)}  ${Math.round(j.ms)}ms`;
       } catch (e) { hud.textContent = "Kev error: " + e; await sleep(1000); }
       window.__freeze = false; await sleep(RUN_MS);   // let the world run between decisions

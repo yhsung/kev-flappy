@@ -26,3 +26,13 @@ Each step the page freezes the world, POSTs the offset to the gap center to `gui
 
 This game is much harder than the first sim (gravity 1900, one flap rises ~71 px, gap tolerance ~ +-51 px). Kev flips at offset 0, so the page aims 30 px below gap center. `tune_sim.py` is a Python port of the physics used to grid-search that (ideal "flip at 0" controller: mean ~35 points, 12 seeds).
 First live result in headless Chrome: score 9 and alive after 60 s.
+
+## Kev-0.8B vs 4B (GUI)
+| | Kev-4B | Kev-0.8B |
+|---|---|---|
+| latency / decision | ~150 ms | ~35-45 ms |
+| P(flap) at offset <=0 / >=10 | ~0.2 / ~0.82 | ~0.31 / ~0.55 (narrow) |
+| gui_server `--thr` | 0.5 | 0.45 |
+| headless run | score 9 @ 60 s, alive | score 15 @ ~40 s, alive |
+
+Run 0.8B: `kev.serve --run jaredpalmer/kev-0.8b --port 8009`, then `python3 gui_server.py --thr 0.45`. One run each, not statistics.
